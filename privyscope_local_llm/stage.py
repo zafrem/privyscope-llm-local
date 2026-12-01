@@ -15,7 +15,9 @@ log = logging.getLogger(__name__)
 class LocalLLMStage:
     """Verify (and optionally extend) detections with a local LLM.
 
-    ``verify``: scores spans other stages proposed; drops false positives, re-labels.
+    ``verify``: scores spans other stages proposed. With ``judge="choice"`` (default) the
+    LLM picks among all labels, so it can drop and re-label; with ``judge="binary"`` it
+    answers Y/N to "is this span a <label>?" and a N drops it (no re-labelling).
     ``extend``: additionally scores token windows so the LLM can add spans.
     Any provider/scoring error propagates; the core skips a failing stage and keeps
     the incoming spans.
@@ -39,14 +41,25 @@ class LocalLLMStage:
             if cfg.mode == "extend"
             else []
         )
-        items = [(context_for(text, s, cfg.context_chars), text[s.start : s.end]) for s in to_check]
+        binary = cfg.judge == "binary"
+        # binary: ask "is this label right?" for spans whose label we know; others keep as-is
+        judged = [s for s in to_check if s.label in cfg.labels] if binary else []
+        choose = [] if binary else to_check
+        items = [(context_for(text, s, cfg.context_chars), text[s.start : s.end]) for s in choose]
         items += [
             (context_for(text, Span("", a, b), cfg.context_chars), text[a:b]) for a, b in windows
         ]
         probs = self.scorer.score(items)
 
         verdict = {}
-        for s, p in zip(to_check, probs):
+        if binary:
+            right = self.scorer.judge(
+                [(context_for(text, s, cfg.context_chars), text[s.start : s.end], s.label) for s in judged]
+            )
+            for s, p_yes in zip(judged, right):
+                if 1.0 - p_yes >= cfg.none_threshold:
+                    verdict[s] = None
+        for s, p in zip(choose, probs):
             if p[NONE] >= cfg.none_threshold:
                 verdict[s] = None
             else:
@@ -55,7 +68,7 @@ class LocalLLMStage:
         out = [s for s in out if s is not None]
 
         added = []
-        for (a, b), p in zip(windows, probs[len(to_check):]):
+        for (a, b), p in zip(windows, probs[len(choose):]):
             label = self._best(p)
             if p[NONE] < cfg.none_threshold and p[label] >= cfg.accept_threshold:
                 added.append((p[label], Span(label, a, b)))

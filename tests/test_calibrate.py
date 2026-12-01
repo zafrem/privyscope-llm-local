@@ -61,7 +61,7 @@ def test_grid_sizes_and_extend_only_varies_accept():
 
 def test_calibrate_picks_config_that_beats_baseline_without_resending_prompts():
     recs = [rec(i) for i in range(20)]
-    base = LocalLLMConfig(base_url="x", labels=LABELS, skip_verified=False)
+    base = LocalLLMConfig(base_url="x", labels=LABELS, skip_verified=False, judge="choice")
     inner = Oracle()
     rep = calibrate(recs, inner, grid(base), 0.5)
     assert rep.baseline_held["f1"] < 1.0           # false positives hurt the baseline
@@ -77,7 +77,7 @@ def test_calibrate_reports_no_help_when_llm_is_useless():
             return [{" C": -0.01} for _ in prompts]
 
     recs = [rec(i) for i in range(20)]
-    base = LocalLLMConfig(base_url="x", labels=LABELS, skip_verified=False)
+    base = LocalLLMConfig(base_url="x", labels=LABELS, skip_verified=False, judge="choice")
     rep = calibrate(recs, AlwaysNone(), grid(base, none_thresholds=(0.5,), temperatures=(1.0,),
                                               skip_verified=(False,)), 0.5)
     assert not rep.helps  # it deletes true positives too
@@ -88,7 +88,7 @@ def test_failing_provider_counts_failures_and_keeps_baseline():
         def score(self, prompts):
             raise RuntimeError("down")
 
-    cfg = LocalLLMConfig(base_url="x", labels=LABELS, skip_verified=False)
+    cfg = LocalLLMConfig(base_url="x", labels=LABELS, skip_verified=False, judge="choice")
     res = evaluate(cfg, Down(), [rec(0), rec(1)])
     assert res.failures == 2
     assert res.metrics == micro_f1((g, m) for _t, g, m, _r in [rec(0), rec(1)])

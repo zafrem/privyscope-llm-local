@@ -29,6 +29,7 @@ class FakeProvider:
 
 def make(answers, **cfg):
     cfg.setdefault("labels", LABELS)
+    cfg.setdefault("judge", "choice")
     prov = FakeProvider(answers)
     return LocalLLMStage(LocalLLMConfig(base_url="x", **cfg), prov), prov
 
@@ -107,3 +108,48 @@ def test_unconfigured_default_stage_is_noop(monkeypatch):
 def test_bad_mode_rejected():
     with pytest.raises(ValueError):
         LocalLLMConfig(mode="nope")
+
+
+class YesNoProvider:
+    """Judge prompts: answers Y when the candidate is in ``yes``, else N."""
+
+    def __init__(self, yes):
+        self.yes = yes
+        self.prompts = []
+
+    def score(self, prompts):
+        self.prompts += list(prompts)
+        out = []
+        for p in prompts:
+            cand = p.split("Candidate: ")[1].split("\n")[0]
+            out.append({" Y": -0.05, " N": -4.0} if cand in self.yes else {" N": -0.05, " Y": -4.0})
+        return out
+
+
+def test_binary_judge_drops_wrong_spans_and_keeps_label():
+    prov = YesNoProvider({"Alice Kim"})
+    stage = LocalLLMStage(LocalLLMConfig(base_url="x", labels=LABELS, skip_verified=False, judge="binary"), prov)
+    spans = [Span("PER", 8, 17), Span("LOC", 26, 34)]
+    assert stage.refine(TEXT, spans, []) == [Span("PER", 8, 17)]
+    assert all("Category:" in p for p in prov.prompts) and len(prov.prompts) == 2
+
+
+def test_binary_judge_skips_regex_spans_and_unknown_labels():
+    prov = YesNoProvider(set())
+    stage = LocalLLMStage(LocalLLMConfig(base_url="x", labels=LABELS, judge="binary"), prov)
+    regex = Span("PER", 8, 17)
+    url = Span("URL", 26, 34)  # label the LLM has no description for
+    assert stage.refine(TEXT, [regex, url], [regex]) == [regex, url]
+    assert prov.prompts == []
+
+
+def test_yes_probability_pools_variants_and_raises_without_yn():
+    p = Scorer.yes_probability({" Y": math.log(0.3), "Yes": math.log(0.3), " No": math.log(0.4)})
+    assert p == pytest.approx(0.6)
+    with pytest.raises(ScoringError):
+        Scorer.yes_probability({" the": -0.1})
+
+
+def test_bad_judge_rejected():
+    with pytest.raises(ValueError):
+        LocalLLMConfig(judge="nope")

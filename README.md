@@ -2,7 +2,8 @@
 
 Connect [privyscope](https://github.com/zafrem/privyscope) to a local LLM you already run.
 The LLM never generates text: for each PII candidate it reads one next-token
-log-probability distribution over a fixed option list (the
+log-probability distribution over a fixed option list (pick a label, or optionally a right/wrong Y/N
+check of the label privyscope proposed; the
 [open-jev](https://github.com/zefan-cai/open-jev) idea), so there is no JSON to parse and
 each check is a single short forward pass. No weights, no torch.
 
@@ -23,12 +24,21 @@ Needs a `privyscope` core that has the `privyscope.stages` hook.
 | `verify` (default) | spans regex/NER already found | drops false positives, re-labels | calls ≤ candidates |
 | `extend` | the above + whitespace n-gram windows | can also add spans | more calls; weak for CJK (no spaces) |
 
+## Judge
+
+| `judge` | Question asked | Effect |
+|---|---|---|
+| `binary` | "Is this span a `<label>`?" → `Y` / `N` | `N` (P(N) ≥ `none_threshold`) drops the span; the label is never changed. Spans whose label has no description in `labels` (URL, IP, …) are left alone |
+| `choice` (default) | pick one of all labels or `NONE` | drops false positives **and** re-labels |
+
+`extend` windows have no proposed label, so they always use `choice`.
+
 `skip_verified` (default on) sends regex hits straight through without asking the LLM.
 
 ## Config
 
 YAML via `PRIVYSCOPE_LOCAL_LLM_CONFIG=/path/cfg.yaml`, or `LocalLLMConfig(...)` in code
-(`base_url`, `model`, `provider` = `openai`|`ollama`, `mode`, `none_threshold`, `accept_threshold`,
+(`base_url`, `model`, `judge`, `provider` = `openai`|`ollama`, `mode`, `none_threshold`, `accept_threshold`,
 `skip_verified`, `temperature`, `context_chars`, `max_ngram`, `max_candidates`, `timeout`, `concurrency`).
 
 ```python

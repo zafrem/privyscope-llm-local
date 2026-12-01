@@ -23,6 +23,7 @@ class LocalLLMConfig:
     api_key: Optional[str] = None
     provider: str = "openai"            # "openai" (vLLM, LM Studio, llama.cpp) | "ollama"
     mode: str = "verify"                # "verify" | "extend"
+    judge: str = "choice"               # "choice": pick a label | "binary": right/wrong check of the proposed label
     none_threshold: float = 0.5         # drop/skip a candidate when P(NONE) >= this
     accept_threshold: float = 0.5       # extend: add a window when P(best label) >= this
     skip_verified: bool = True          # regex spans bypass the LLM
@@ -37,6 +38,8 @@ class LocalLLMConfig:
     def __post_init__(self) -> None:
         if self.mode not in ("verify", "extend"):
             raise ValueError(f"mode must be 'verify' or 'extend', got {self.mode!r}")
+        if self.judge not in ("binary", "choice"):
+            raise ValueError(f"judge must be 'binary' or 'choice', got {self.judge!r}")
 
     @property
     def configured(self) -> bool:
