@@ -11,8 +11,8 @@ privyscope = pytest.importorskip("privyscope")
 from privyscope._api import Privyscope  # noqa: E402
 from privyscope._core.regex_filter import RegexFilter  # noqa: E402
 
-from privyscope_local_llm.config import LocalLLMConfig  # noqa: E402
-from privyscope_local_llm.stage import LocalLLMStage  # noqa: E402
+from privyscope_llm_local.config import LocalLLMConfig  # noqa: E402
+from privyscope_llm_local.stage import LocalLLMStage  # noqa: E402
 
 RULES = CORE / "tests" / "fixtures" / "regex_rules.min.yaml"
 

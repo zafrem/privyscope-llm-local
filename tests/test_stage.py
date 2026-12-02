@@ -2,10 +2,10 @@ import math
 
 import pytest
 
-from privyscope_local_llm.config import LocalLLMConfig
-from privyscope_local_llm.scorer import Scorer, ScoringError
-from privyscope_local_llm.stage import LocalLLMStage, _DefaultStage
-from privyscope_local_llm.types import Span
+from privyscope_llm_local.config import LocalLLMConfig
+from privyscope_llm_local.scorer import Scorer, ScoringError
+from privyscope_llm_local.stage import LocalLLMStage, _DefaultStage
+from privyscope_llm_local.types import Span
 
 LABELS = {"PER": "person", "LOC": "address"}  # letters: A=PER B=LOC C=NONE
 

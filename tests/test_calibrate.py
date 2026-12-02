@@ -1,9 +1,9 @@
 import pytest
 
-from privyscope_local_llm.calibrate import (CachingProvider, calibrate, config_to_yaml, evaluate,
+from privyscope_llm_local.calibrate import (CachingProvider, calibrate, config_to_yaml, evaluate,
                                             grid, micro_f1, split)
-from privyscope_local_llm.config import LocalLLMConfig
-from privyscope_local_llm.types import Span
+from privyscope_llm_local.config import LocalLLMConfig
+from privyscope_llm_local.types import Span
 
 LABELS = {"PER": "person", "LOC": "address"}  # A=PER B=LOC C=NONE
 

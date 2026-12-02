@@ -1,4 +1,4 @@
-"""privyscope-local-llm: verify/extend privyscope detections with a local LLM."""
+"""privyscope-llm-local: verify/extend privyscope detections with a local LLM."""
 from .config import LocalLLMConfig
 from .scorer import Scorer, ScoringError
 from .stage import LocalLLMStage, default_stage

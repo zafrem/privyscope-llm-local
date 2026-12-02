@@ -3,7 +3,7 @@ requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "privyscope-local-llm"
+name = "privyscope-llm-local"
 version = "0.1.7"
 description = "Connect privyscope to a local LLM you already run: single-pass logprob scoring of PII candidates, no generation"
 readme = "README.md"
@@ -18,13 +18,13 @@ dev = ["pytest>=7.0"]
 # Registers the stage with the privyscope core (privyscope.stages hook).
 # Unconfigured, it is a no-op: no request is ever made until a server URL is set.
 [project.entry-points."privyscope.stages"]
-local_llm = "privyscope_local_llm.stage:default_stage"
+llm_local = "privyscope_llm_local.stage:default_stage"
 
 [project.urls]
 Homepage = "https://github.com/zafrem/privyscope-local-LLM"
 
 [tool.setuptools.packages.find]
-include = ["privyscope_local_llm*"]
+include = ["privyscope_llm_local*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

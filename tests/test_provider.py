@@ -4,7 +4,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
 
-from privyscope_local_llm.providers import OpenAICompatProvider, ProviderError
+from privyscope_llm_local.providers import OpenAICompatProvider, ProviderError
 
 
 def _server(handler_body):

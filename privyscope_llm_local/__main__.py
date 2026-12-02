@@ -1,4 +1,4 @@
-"""``python -m privyscope_local_llm calibrate ...``"""
+"""``python -m privyscope_llm_local calibrate ...``"""
 from __future__ import annotations
 
 import argparse
@@ -70,7 +70,7 @@ def _cmd_calibrate(args) -> int:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(prog="privyscope_local_llm")
+    ap = argparse.ArgumentParser(prog="privyscope_llm_local")
     sub = ap.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("calibrate", help="sweep temperature/thresholds/mode on labelled JSONL")
     c.add_argument("dataset", help='JSONL: {"text": ..., "spans": [{"label","start","end"}]}')

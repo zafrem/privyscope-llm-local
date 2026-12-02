@@ -1,4 +1,8 @@
-# privyscope-local-llm
+# privyscope-llm-local
+
+> **Naming.** This is the local-LLM module (Ollama, vLLM, LM Studio, llama.cpp), formerly `privyscope-local-llm`
+> (package `privyscope_local_llm`); its online-API counterpart is `privyscope-llm-api`. The
+> `PRIVYSCOPE_LOCAL_LLM_*` environment variables keep their old names.
 
 Connect [privyscope](https://github.com/zafrem/privyscope) to a local LLM you already run.
 The LLM never generates text: for each PII candidate it reads one next-token
@@ -8,7 +12,7 @@ check of the label privyscope proposed; the
 each check is a single short forward pass. No weights, no torch.
 
 ```bash
-pip install privyscope-local-llm
+pip install privyscope-llm-local
 export PRIVYSCOPE_LOCAL_LLM_URL=http://localhost:8000/v1   # vLLM, LM Studio, llama.cpp server, Ollama /v1
 export PRIVYSCOPE_LOCAL_LLM_MODEL=<model name your server exposes>
 ```
@@ -43,7 +47,7 @@ YAML via `PRIVYSCOPE_LOCAL_LLM_CONFIG=/path/cfg.yaml`, or `LocalLLMConfig(...)` 
 
 ```python
 from privyscope import Privyscope
-from privyscope_local_llm import LocalLLMConfig, LocalLLMStage
+from privyscope_llm_local import LocalLLMConfig, LocalLLMStage
 
 cfg = LocalLLMConfig(base_url="http://localhost:8000/v1", model="qwen2.5-7b", mode="extend")
 engine = Privyscope.from_pretrained(lang="en", stages=[LocalLLMStage(cfg)])
@@ -55,7 +59,7 @@ Defaults are untuned guesses and every model's logprobs are scaled differently. 
 temperature, thresholds and `skip_verified` on labelled data (same JSONL as `privyscope eval`):
 
 ```bash
-python -m privyscope_local_llm calibrate val.jsonl --lang ko \
+python -m privyscope_llm_local calibrate val.jsonl --lang ko \
     --url http://localhost:8000/v1 --model <name> --write-config tuned.yaml
 export PRIVYSCOPE_LOCAL_LLM_CONFIG=tuned.yaml
 ```

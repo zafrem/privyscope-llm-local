@@ -11,7 +11,7 @@ import time
 
 from privyscope._api import Privyscope
 from privyscope._core.regex_filter import RegexFilter
-from privyscope_local_llm import LocalLLMConfig, LocalLLMStage
+from privyscope_llm_local import LocalLLMConfig, LocalLLMStage
 
 
 class Counting:
