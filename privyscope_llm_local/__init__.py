@@ -4,4 +4,4 @@ from .scorer import Scorer, ScoringError
 from .stage import LocalLLMStage, default_stage
 
 __all__ = ["LocalLLMConfig", "Scorer", "ScoringError", "LocalLLMStage", "default_stage"]
-__version__ = "1.0.0"
+__version__ = "0.2.0"
