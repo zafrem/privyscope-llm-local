@@ -4,9 +4,13 @@ from pathlib import Path
 
 import pytest
 
-CORE = Path(__file__).resolve().parents[2] / "privyscope"
-sys.path.insert(0, str(CORE))
+CORE = Path(__file__).resolve().parents[2] / "privyscope"  # sibling checkout (the forge layout)
+try:
+    import privyscope  # noqa: F401  (an installed or editable core wins)
+except ImportError:
+    sys.path.insert(0, str(CORE))
 privyscope = pytest.importorskip("privyscope")
+CORE = Path(privyscope.__file__).resolve().parents[1]
 
 from privyscope._api import Privyscope  # noqa: E402
 from privyscope._core.regex_filter import RegexFilter  # noqa: E402
